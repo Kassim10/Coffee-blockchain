@@ -103,3 +103,24 @@ describe("Blockchain - transactions", () => {
         }).toThrow("weightKg must be a positive number");
     });
 });
+
+describe("Blockchain - pending transaction mining", () => {
+    it("should mine pending transactions into a new block", () => {
+        const blockchain = new Blockchain();
+
+        blockchain.addTransaction({
+            sender: "Coffee Farm A",
+            recipient: "Roastery B",
+            batchId: "COFFEE-003",
+            weightKg: 250
+        });
+
+        const minedBlock = blockchain.minePendingTransactions();
+
+        expect(blockchain.chain).toHaveLength(2);
+        expect(minedBlock.transactions).toHaveLength(1);
+        expect(minedBlock.transactions[0].batchId).toBe("COFFEE-003");
+        expect(blockchain.pendingTransactions).toHaveLength(0);
+        expect(minedBlock.previousHash).toBe(blockchain.chain[0].hash);
+    });
+});
