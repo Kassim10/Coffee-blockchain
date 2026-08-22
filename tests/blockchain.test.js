@@ -57,3 +57,49 @@ describe("Blockchain - proof of work", () => {
         expect(minedBlock.hash.startsWith("0".repeat(blockchain.difficulty))).toBe(true);
     });
 });
+
+describe("Blockchain - transactions", () => {
+    it("should add a valid transaction to pending transactions", () => {
+        const blockchain = new Blockchain();
+
+        const transaction = {
+            sender: "Coffee Farm A",
+            recipient: "Roastery B",
+            batchId: "COFFEE-001",
+            weightKg: 500
+        };
+
+        blockchain.addTransaction(transaction);
+
+        expect(blockchain.pendingTransactions).toHaveLength(1);
+        expect(blockchain.pendingTransactions[0]).toEqual(transaction);
+    });
+
+    it("should reject a transaction with missing fields", () => {
+        const blockchain = new Blockchain();
+
+        const invalidTransaction = {
+            sender: "Coffee Farm A",
+            recipient: "Roastery B"
+        };
+
+        expect(() => {
+            blockchain.addTransaction(invalidTransaction);
+        }).toThrow("Missing field");
+    });
+
+    it("should reject a transaction with invalid weight", () => {
+        const blockchain = new Blockchain();
+
+        const invalidTransaction = {
+            sender: "Coffee Farm A",
+            recipient: "Roastery B",
+            batchId: "COFFEE-002",
+            weightKg: -50
+        };
+
+        expect(() => {
+            blockchain.addTransaction(invalidTransaction);
+        }).toThrow("weightKg must be a positive number");
+    });
+});
