@@ -50,4 +50,27 @@ export class Blockchain {
             block.nonce++;
         }
     }
+
+
+    addTransaction(transaction) {
+        const requiredFields = ["sender", "recipient", "batchId", "weightKg"];
+
+        for (const field of requiredFields) {
+            if (
+                transaction[field] === undefined ||
+                transaction[field] === null ||
+                transaction[field] === ""
+            ) {
+                throw new Error(`Missing field: ${field}`);
+            }
+        }
+
+        if (typeof transaction.weightKg !== "number" || transaction.weightKg <= 0) {
+            throw new Error("weightKg must be a positive number");
+        }
+
+        this.pendingTransactions.push(transaction);
+
+        return transaction;
+    }
 }
